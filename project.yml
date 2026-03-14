@@ -1,6 +1,6 @@
 name: CopyPaste
 options:
-  bundleIdPrefix: com.copypaste
+  bundleIdPrefix: com.stussysenik
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "15.0"
@@ -11,8 +11,8 @@ settings:
   INFOPLIST_KEY_CFBundleDisplayName: "CopyPaste"
   INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.utilities"
   GENERATE_INFOPLIST_FILE: YES
-  CURRENT_PROJECT_VERSION: "1"
-  MARKETING_VERSION: "1.0"
+  CURRENT_PROJECT_VERSION: "3"
+  MARKETING_VERSION: "1.3"
   SWIFT_EMIT_LOC_STRINGS: YES
   ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -23,16 +23,70 @@ targets:
     sources:
       - CopyPaste
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.copypaste.app
+      PRODUCT_BUNDLE_IDENTIFIER: com.stussysenik.copypaste
       DEVELOPMENT_TEAM: 95MF6RX2GK
       CODE_SIGN_STYLE: Automatic
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
       INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
       SWIFT_STRICT_CONCURRENCY: complete
+      CODE_SIGN_ENTITLEMENTS: CopyPaste/CopyPaste.entitlements
     info:
       path: CopyPaste/Info.plist
       properties:
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers:
-          - com.copypaste.app.refresh
+          - com.stussysenik.copypaste.refresh
+    dependencies:
+      - target: CopyPasteShare
+      - target: CopyPasteWidget
+
+  CopyPasteShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShareExtension
+      - path: CopyPaste/Models/ClipboardEntry.swift
+      - path: CopyPaste/Shared/SharedContainer.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.stussysenik.copypaste.share
+      DEVELOPMENT_TEAM: 95MF6RX2GK
+      CODE_SIGN_STYLE: Automatic
+      SWIFT_STRICT_CONCURRENCY: complete
+      CODE_SIGN_ENTITLEMENTS: ShareExtension/ShareExtension.entitlements
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_CFBundleDisplayName: "Save to CopyPaste"
+      INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.share-services
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShareViewController"
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+
+  CopyPasteWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - WidgetExtension
+      - path: CopyPaste/Models/ClipboardEntry.swift
+      - path: CopyPaste/Shared/SharedContainer.swift
+      - path: CopyPaste/Shared/SaveClipboardIntent.swift
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.stussysenik.copypaste.widget
+      DEVELOPMENT_TEAM: 95MF6RX2GK
+      CODE_SIGN_STYLE: Automatic
+      SWIFT_STRICT_CONCURRENCY: complete
+      CODE_SIGN_ENTITLEMENTS: WidgetExtension/WidgetExtension.entitlements
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_CFBundleDisplayName: "CopyPaste Widget"
+      INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    info:
+      path: WidgetExtension/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

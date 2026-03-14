@@ -7,7 +7,7 @@ import BackgroundTasks
 struct CopyPasteApp: App {
 
     /// Background task identifier — must match BGTaskSchedulerPermittedIdentifiers in Info.plist.
-    static let bgTaskIdentifier = "com.copypaste.app.refresh"
+    static let bgTaskIdentifier = "com.stussysenik.copypaste.refresh"
 
     let modelContainer: ModelContainer
     @State private var monitor: ClipboardMonitor
@@ -16,7 +16,7 @@ struct CopyPasteApp: App {
     init() {
         let container: ModelContainer
         do {
-            container = try ModelContainer(for: ClipboardEntry.self)
+            container = try SharedContainer.makeSharedContainer()
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
         }

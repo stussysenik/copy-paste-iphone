@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 import UIKit
 import Observation
+import WidgetKit
 
 /// Polls UIPasteboard and persists new clipboard content via SwiftData.
 @MainActor
@@ -67,6 +68,9 @@ final class ClipboardMonitor {
         try? modelContext.save()
 
         lastStoredContent = trimmed
+
+        // Keep widget in sync when user is in the app
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Best-effort background clipboard check. Called from BGAppRefreshTask.
