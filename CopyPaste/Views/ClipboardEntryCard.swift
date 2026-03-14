@@ -1,30 +1,13 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - ClipboardEntryCard
-/// A single clipboard history row: DateBadge + content preview + gestures.
-///
-/// ## Interaction Design (System Directive #3)
-/// Tap-to-copy must feel instant (<100ms perceived). We achieve this by:
-/// 1. Writing to pasteboard synchronously (UIPasteboard is main-thread, ~0.1ms)
-/// 2. Firing `.sensoryFeedback(.success)` simultaneously
-/// 3. Showing a PhaseAnimator scale+opacity bounce that confirms the action visually
-///
-/// The animation is cosmetic confirmation — the copy is already done before
-/// the first animation frame renders.
-///
-/// ## Swipe Actions
-/// - **Trailing (destructive):** Delete — red, removes entry from SwiftData
-/// - **Leading:** Pin/Unpin — orange accent, toggles `isPinned`
-
+/// A clipboard history row: DateBadge + content preview + tap-to-copy + swipe actions.
 struct ClipboardEntryCard: View {
 
     let entry: ClipboardEntry
     let onCopy: (String) -> Void
 
     @Environment(\.modelContext) private var modelContext
-
-    /// Drives the PhaseAnimator bounce on tap.
     @State private var isCopied = false
 
     var body: some View {
@@ -60,33 +43,27 @@ struct ClipboardEntryCard: View {
         .accessibilityHint("Double tap to copy to clipboard")
     }
 
-    // MARK: - Card Content
-
     private var cardContent: some View {
         HStack(alignment: .top, spacing: 12) {
             DateBadge(date: entry.timestamp)
 
             VStack(alignment: .leading, spacing: 4) {
-                // Content preview — 3-line truncation keeps cards compact
                 Text(entry.content)
                     .font(.body)
                     .lineLimit(3)
                     .foregroundStyle(.primary)
 
                 HStack(spacing: 6) {
-                    // Relative timestamp
                     Text(RelativeTimeFormatter.string(for: entry.timestamp))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
 
-                    // Content type icon (only for non-text types)
                     if entry.detectedType != .text {
                         Image(systemName: entry.detectedType.iconName)
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                     }
 
-                    // Pin indicator
                     if entry.isPinned {
                         Image(systemName: "pin.fill")
                             .font(.caption2)
@@ -97,36 +74,26 @@ struct ClipboardEntryCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 8)
-        .contentShape(Rectangle()) // Expand tap target to full row
+        .contentShape(Rectangle())
     }
 
     // MARK: - Actions
 
-    /// Copies content to clipboard and triggers visual feedback.
-    ///
-    /// The feedback sequence: write pasteboard → fire haptic → animate bounce.
-    /// All three happen in the same run loop tick for perceived instantaneity.
     private func copyEntry() {
         onCopy(entry.content)
-
-        // Trigger bounce animation
         isCopied = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             isCopied = false
         }
     }
 
-    /// Removes the entry from SwiftData. Autosave persists the deletion.
     private func deleteEntry() {
         modelContext.delete(entry)
     }
 
-    /// Toggles the pinned state. Pinned entries appear in their own section.
     private func togglePin() {
         entry.isPinned.toggle()
     }
-
-    // MARK: - Accessibility
 
     private var accessibilityDescription: String {
         let pinStatus = entry.isPinned ? "Pinned. " : ""
