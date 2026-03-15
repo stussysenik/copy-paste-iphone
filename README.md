@@ -1,3 +1,5 @@
+-[] easy fix we can automatically denote this by having an omnipresent button if apple can justify assistive touch then this is the assustive touch that you can also hise on the iphone screens
+
 # CopyPaste
 
 A minimal iOS clipboard history manager. CopyPaste silently captures everything you copy and organizes it into a searchable timeline — so you never lose a snippet again.
